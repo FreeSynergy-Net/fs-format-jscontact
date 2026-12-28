@@ -6,7 +6,7 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. Tag version 0.1.0 of this package · not tagged yet; only the tag brings it into the registry
 - [x] 28.12. vCard is its own package `fs-format-vcard` (over `calcard`), not a feature of this crate; the licence note of `calcard` is its card.
 - [ ] 21.12. Marks and vendor members (sensitive marks, ADR 0029) and a public inexact check: the sensitive marking is a field rule of the people sheet (DPV category per field, enforced by the host), the format packages only map the vendor property in and out; decide the mapping with the people module before the old people copy is deleted.
-- [ ] 28.12. Import limits (K2 of A3 11984): a shared `ReadLimits` for the importers behind the traits `Importer` / `Exporter` (text size, cards, bytes per card, line length) before any door reads a foreign file; `fs-format-vcard` has its own today.
+- [ ] 28.12. Import limits: a shared `ReadLimits` for the importers behind the traits `Importer` / `Exporter` (text size, cards, bytes per card, line length) before any door reads a foreign file; `fs-format-vcard` has its own today.
 
 ## From the format repo card (21.12.)
 
