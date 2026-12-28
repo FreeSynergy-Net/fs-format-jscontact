@@ -19,7 +19,7 @@ Built with help from Claude (AI). Licensed under MIT OR Apache-2.0.
 
 ## What is not there yet
 
-- No vCard yet. It will come later into this library, through `calcard-next` (RFC 9555 maps vCard to JSContact).
+- No vCard here: vCard is its own package, `fs-format-vcard`, which plugs into the traits `Importer` and `Exporter` of this one.
 - No storage, no search, no program. Those stay with the modules that use the card.
 - This is a first move out of the people program (see the CHANGELOG). Only the tests that need just the card live here; the tests that need a store stay with the people program.
 
@@ -57,6 +57,6 @@ Mit Hilfe von Claude (KI) gebaut. Lizenz: MIT OR Apache-2.0.
 
 ### Was noch fehlt
 
-- Noch kein vCard. Es kommt später in diese Bibliothek, über `calcard-next` (RFC 9555 bildet vCard auf JSContact ab).
+- Kein vCard hier: vCard ist ein eigenes Paket, `fs-format-vcard`, das sich an die Traits `Importer` und `Exporter` dieses Pakets hängt.
 - Kein Speicher, keine Suche, kein Programm. Das bleibt bei den Modulen, die die Karte nutzen.
 - Dies ist der erste Umzug aus dem Personen-Programm (siehe CHANGELOG). Hier liegen nur die Tests, die allein die Karte brauchen.

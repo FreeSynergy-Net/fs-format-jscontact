@@ -8,7 +8,7 @@ use super::parts::SortAs;
 
 impl Card {
     /// Rewrite the older forms to RFC 9553: `name.sortAs` as one string becomes the map by component
-    /// kind. Provisional (decision of the strategy, 2026-11-10): a string sorted the whole name, and the
+    /// kind. Provisional (project decision, 2026-11-10): a string sorted the whole name, and the
     /// map's closest key for that is `surname`, the one a "surname, given" sort starts with. Returns
     /// whether anything changed.
     pub fn rewrite_legacy(&mut self) -> bool {
