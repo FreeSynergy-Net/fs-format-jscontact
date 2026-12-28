@@ -18,19 +18,19 @@ pub const CEILING_LINE_BYTES: usize = 1024 * 1024;
 /// The limits of one import.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ReadLimits {
-    max_bytes: usize,
-    max_cards: usize,
-    max_card_bytes: usize,
-    max_line_bytes: usize,
+    bytes: usize,
+    cards: usize,
+    card_bytes: usize,
+    line_bytes: usize,
 }
 
 impl Default for ReadLimits {
     fn default() -> Self {
         Self {
-            max_bytes: 64 * 1024 * 1024,
-            max_cards: 100_000,
-            max_card_bytes: 1024 * 1024,
-            max_line_bytes: 64 * 1024,
+            bytes: 64 * 1024 * 1024,
+            cards: 100_000,
+            card_bytes: 1024 * 1024,
+            line_bytes: 64 * 1024,
         }
     }
 }
@@ -39,31 +39,31 @@ impl ReadLimits {
     /// The most bytes of one whole text.
     #[must_use]
     pub const fn max_bytes(&self) -> usize {
-        self.max_bytes
+        self.bytes
     }
 
     /// The most cards of one text.
     #[must_use]
     pub const fn max_cards(&self) -> usize {
-        self.max_cards
+        self.cards
     }
 
     /// The most bytes of one card.
     #[must_use]
     pub const fn max_card_bytes(&self) -> usize {
-        self.max_card_bytes
+        self.card_bytes
     }
 
     /// The most bytes of one line (a folded line counts as the one line it is after unfolding is NOT done: the physical line).
     #[must_use]
     pub const fn max_line_bytes(&self) -> usize {
-        self.max_line_bytes
+        self.line_bytes
     }
 
     /// The limit of the whole text, replaced (cut to the ceiling).
     #[must_use]
     pub const fn with_max_bytes(mut self, value: usize) -> Self {
-        self.max_bytes = if value > CEILING_BYTES {
+        self.bytes = if value > CEILING_BYTES {
             CEILING_BYTES
         } else {
             value
@@ -74,7 +74,7 @@ impl ReadLimits {
     /// The limit of the number of cards, replaced.
     #[must_use]
     pub const fn with_max_cards(mut self, value: usize) -> Self {
-        self.max_cards = if value > CEILING_CARDS {
+        self.cards = if value > CEILING_CARDS {
             CEILING_CARDS
         } else {
             value
@@ -85,7 +85,7 @@ impl ReadLimits {
     /// The limit of one card, replaced.
     #[must_use]
     pub const fn with_max_card_bytes(mut self, value: usize) -> Self {
-        self.max_card_bytes = if value > CEILING_CARD_BYTES {
+        self.card_bytes = if value > CEILING_CARD_BYTES {
             CEILING_CARD_BYTES
         } else {
             value
@@ -96,7 +96,7 @@ impl ReadLimits {
     /// The limit of one line, replaced.
     #[must_use]
     pub const fn with_max_line_bytes(mut self, value: usize) -> Self {
-        self.max_line_bytes = if value > CEILING_LINE_BYTES {
+        self.line_bytes = if value > CEILING_LINE_BYTES {
             CEILING_LINE_BYTES
         } else {
             value
@@ -109,8 +109,8 @@ impl ReadLimits {
     /// # Errors
     /// `Error::Format` naming the limit, never the text.
     pub fn check_text(&self, text: &str) -> Result<()> {
-        if text.len() > self.max_bytes {
-            return Err(refused("the text", self.max_bytes));
+        if text.len() > self.bytes {
+            return Err(refused("the text", self.bytes));
         }
         Ok(())
     }
@@ -120,8 +120,8 @@ impl ReadLimits {
     /// # Errors
     /// `Error::Format` naming the limit, never the text.
     pub fn check_card_bytes(&self, card: &str) -> Result<()> {
-        if card.len() > self.max_card_bytes {
-            return Err(refused("a card", self.max_card_bytes));
+        if card.len() > self.card_bytes {
+            return Err(refused("a card", self.card_bytes));
         }
         Ok(())
     }
@@ -131,14 +131,11 @@ impl ReadLimits {
     /// # Errors
     /// `Error::Format` naming the limit, never the text.
     pub fn check_card(&self, card: &str) -> Result<()> {
-        if card.len() > self.max_card_bytes {
-            return Err(refused("a card", self.max_card_bytes));
+        if card.len() > self.card_bytes {
+            return Err(refused("a card", self.card_bytes));
         }
-        if card
-            .split('\n')
-            .any(|line| line.len() > self.max_line_bytes)
-        {
-            return Err(refused("a line", self.max_line_bytes));
+        if card.split('\n').any(|line| line.len() > self.line_bytes) {
+            return Err(refused("a line", self.line_bytes));
         }
         Ok(())
     }
@@ -148,8 +145,8 @@ impl ReadLimits {
     /// # Errors
     /// `Error::Format` naming the limit, never the text.
     pub fn check_count(&self, cards: usize) -> Result<()> {
-        if cards > self.max_cards {
-            return Err(refused("the number of cards", self.max_cards));
+        if cards > self.cards {
+            return Err(refused("the number of cards", self.cards));
         }
         Ok(())
     }
