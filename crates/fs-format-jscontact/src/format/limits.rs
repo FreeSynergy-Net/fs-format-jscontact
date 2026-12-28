@@ -115,7 +115,18 @@ impl ReadLimits {
         Ok(())
     }
 
-    /// One card: its bytes and the longest physical line.
+    /// One JSON card: its bytes only (a JSON card may be one long minified line, the physical line limit is for line formats).
+    ///
+    /// # Errors
+    /// `Error::Format` naming the limit, never the text.
+    pub fn check_card_bytes(&self, card: &str) -> Result<()> {
+        if card.len() > self.max_card_bytes {
+            return Err(refused("a card", self.max_card_bytes));
+        }
+        Ok(())
+    }
+
+    /// One card of a line format: its bytes and the longest physical line.
     ///
     /// # Errors
     /// `Error::Format` naming the limit, never the text.

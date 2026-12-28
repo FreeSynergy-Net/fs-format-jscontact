@@ -31,12 +31,14 @@ impl Importer for JsContactFormat {
             limits.check_count(items.len())?;
             items
         } else {
+            // the size of the one card is checked BEFORE any parser reads it
+            limits.check_card_bytes(text)?;
             serde_json::from_str::<serde::de::IgnoredAny>(text)?;
             vec![text]
         };
         let limits = *limits;
         Ok(Box::new(items.into_iter().map(move |item| {
-            limits.check_card(item)?;
+            limits.check_card_bytes(item)?;
             check_exact_numbers(item)?;
             let card = serde_json::from_str::<Card>(item)?;
             Ok(ImportedCard {
