@@ -45,4 +45,8 @@ pub enum Error {
     /// A number that plain JSON handling would change: refused where it comes in.
     #[error("the number {0} cannot be kept exactly; write it as a string")]
     InexactNumber(String),
+    /// A foreign format (vCard, for one) could not be read or written; the text names the format and the reason. It is here so that the
+    /// traits [`Importer`](crate::Importer) and [`Exporter`](crate::Exporter) have one error type for every format package.
+    #[error("{0}")]
+    Format(String),
 }
