@@ -21,4 +21,7 @@ pub mod validate;
 
 pub use card::Card;
 pub use error::{Error, Issue, Result};
-pub use format::{Exporter, ImportItems, ImportedCard, Importer, JsContactFormat, Original};
+pub use format::{
+    CEILING_BYTES, CEILING_CARD_BYTES, CEILING_CARDS, CEILING_LINE_BYTES, Exporter, ImportItems,
+    ImportedCard, Importer, JsContactFormat, Original, ReadLimits,
+};

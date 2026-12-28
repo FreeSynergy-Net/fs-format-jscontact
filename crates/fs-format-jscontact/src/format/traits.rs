@@ -3,6 +3,7 @@
 //! Pattern: Strategy + Adapter — the repository depends on these traits only; every foreign
 //! format (vCard now, CardDAV / CSV later) is an adapter implementing them.
 
+use super::limits::ReadLimits;
 use crate::card::Card;
 use crate::error::Result;
 
@@ -50,15 +51,26 @@ pub trait Importer: Send + Sync {
     /// Media type this importer reads (e.g. `text/vcard`).
     fn media_type(&self) -> &'static str;
 
-    /// Parse `text` into cards. One entry per source item; items that cannot be converted are
+    /// Parse `text` into cards under the DEFAULT limits. One entry per source item; items that cannot be converted are
     /// `Err` and reported by the caller, never silently dropped. `Err` for the whole call means
     /// the text is unusable as a whole.
-    fn import(&self, text: &str) -> Result<Vec<Result<ImportedCard>>>;
-
-    /// [`Importer::import`], one item at a time, so a large file does not stand in memory as cards.
-    fn import_each<'a>(&'a self, text: &'a str) -> Result<ImportItems<'a>> {
-        Ok(Box::new(self.import(text)?.into_iter()))
+    fn import(&self, text: &str) -> Result<Vec<Result<ImportedCard>>> {
+        Ok(self.import_each(text)?.collect())
     }
+
+    /// [`Importer::import`], one item at a time, so a large file does not stand in memory as cards, under the default limits.
+    fn import_each<'a>(&'a self, text: &'a str) -> Result<ImportItems<'a>> {
+        self.import_each_with(text, &ReadLimits::default())
+    }
+
+    /// The one method every importer implements: the items of `text`, with the limits checked BEFORE the parser sees the text (the whole
+    /// text and the number of items: one failure for the call; one item too large: a failure for that item). A format never reads a
+    /// foreign file without limits.
+    fn import_each_with<'a>(
+        &'a self,
+        text: &'a str,
+        limits: &ReadLimits,
+    ) -> Result<ImportItems<'a>>;
 }
 
 /// The items of a file, as they are read.

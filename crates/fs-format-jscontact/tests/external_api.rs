@@ -2,7 +2,9 @@
 //! `#[non_exhaustive]` types.
 
 use fs_format_jscontact::card::EmailAddress;
-use fs_format_jscontact::{Card, Error, ImportedCard, Importer, Issue, Original, Result};
+use fs_format_jscontact::{
+    Card, Error, ImportItems, ImportedCard, Importer, Issue, Original, ReadLimits, Result,
+};
 
 struct MiniImporter;
 
@@ -11,23 +13,25 @@ impl Importer for MiniImporter {
         "text/plain"
     }
 
-    fn import(&self, text: &str) -> Result<Vec<Result<ImportedCard>>> {
+    fn import_each_with<'a>(
+        &'a self,
+        text: &'a str,
+        limits: &ReadLimits,
+    ) -> Result<ImportItems<'a>> {
+        limits.check_text(text)?;
         if text.is_empty() {
             return Err(Error::Invalid(vec![Issue::new("/", "empty input")]));
         }
-        Ok(text
-            .lines()
-            .map(|line| {
-                let card = Card::new(
-                    "individual",
-                    line,
-                    format!("urn:uuid:{line}"),
-                    "2026-12-01T10:00:00Z",
-                );
-                let original = Original::new(self.media_type(), line.as_bytes());
-                Ok(ImportedCard::new(card, Some(original)))
-            })
-            .collect())
+        Ok(Box::new(text.lines().map(move |line| {
+            let card = Card::new(
+                "individual",
+                line,
+                format!("urn:uuid:{line}"),
+                "2026-12-01T10:00:00Z",
+            );
+            let original = Original::new("text/plain", line.as_bytes());
+            Ok(ImportedCard::new(card, Some(original)))
+        })))
     }
 }
 

@@ -54,3 +54,26 @@ fn validation_rules() {
         assert!(validate::validate(&c).is_ok());
     }
 }
+
+#[test]
+fn the_import_limits_are_checked_before_the_parser_and_stay_one_failure_per_item() {
+    use fs_format_jscontact::{Importer, JsContactFormat, ReadLimits};
+    let card =
+        r#"{"@type":"Card","version":"1.0","uid":"urn:uuid:11111111-1111-4111-8111-111111111111"}"#;
+    let two = format!("[{card},{card}]");
+    // the whole text
+    let r = JsContactFormat.import_each_with(&two, &ReadLimits::default().with_max_bytes(10));
+    assert!(r.is_err());
+    // the number of items: refused as a whole, nothing parsed
+    let r = JsContactFormat.import_each_with(&two, &ReadLimits::default().with_max_cards(1));
+    assert!(r.is_err());
+    // one item too large: only that item fails
+    let one_big = format!("[{card}, {}]", " ".repeat(200));
+    let items: Vec<_> = JsContactFormat
+        .import_each_with(&one_big, &ReadLimits::default().with_max_card_bytes(150))
+        .unwrap()
+        .collect();
+    assert!(items[0].is_ok() && items[1].is_err());
+    // the default entry points still read a normal file
+    assert_eq!(JsContactFormat.import(&two).unwrap().len(), 2);
+}
