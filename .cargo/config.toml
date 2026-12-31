@@ -12,4 +12,4 @@ strip = "symbols"
 lto = "thin"
 
 [registries.freesynergy]
-index = "https://github.com/FreeSynergy-Net/fs-crates"
+index = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"

@@ -4,6 +4,8 @@ Versions follow ADR 0064 (0.N.x: appending = x, a break = N). No tag is set by t
 
 ## 0.1.0 (unreleased; the tag v0.1.0 is set by the owner)
 
+- (AI help, Claude Sonnet 5.5) The registry index is the sparse index of the Repository (R5): config, lock and CI patch name it; no code change.
+
 ### English
 - Added (security; BREAKING for importers; AI-written, Claude Sonnet 5.5): `ReadLimits` (whole text 64 MiB, 100 000 items, 1 MiB per item, 64 KiB per physical line; every value cut to a ceiling) is the ONE input limit of every importer: the trait `Importer` has `import_each_with(text, &ReadLimits)` as its single required method (`import` and `import_each` are defaults over it with the default limits), and `JsContactFormat` refuses the text size and the item count before it parses anything; one item over the limit fails alone. The vCard package uses the same type.
 - Changed (BREAKING by name; AI-written, Claude Sonnet 5.5; format wave): the crate and the repo are renamed from `fs-lib-jscontact` to `fs-format-jscontact` (every format is a `fs-format-<format>` repo, a family of the format graph). The code and the tests are those of `fs-lib-jscontact` (main c60c8c7b) unchanged except the additive `Error::Format`; the history below is that of the old name. The package starts at 0.1.0 under the new name.
